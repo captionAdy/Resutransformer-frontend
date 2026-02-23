@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ResuTransformer.AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 12px;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+    }
+    input {
+      background: #334155;
+      color: white;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    #result {
+      margin-top: 20px;
+      text-align: left;
+      white-space: pre-wrap;
+      background: #111827;
+      padding: 15px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ResuTransformer.AI 🚀</h1>
+
+  <div class="container">
+    <input type="file" id="resumeFile" />
+    <input type="text" id="role" placeholder="Enter target job role" />
+    <button onclick="analyzeResume()">Analyze Resume</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+async function analyzeResume() {
+  const file = document.getElementById("resumeFile").files[0];
+  const role = document.getElementById("role").value;
+  const resultDiv = document.getElementById("result");
+
+  if (!file || !role) {
+    alert("Please upload resume and enter role.");
+    return;
+  }
+
+  resultDiv.innerHTML = "Processing... Please wait 🚀";
+
+  const formData = new FormData();
+  formData.append("resume", file);
+
+  try {
+    // Step 1: Upload & extract text
+    const uploadRes = await fetch("https://resutransformer-backend.onrender.com/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    const uploadData = await uploadRes.json();
+    const extractedText = uploadData.fullText;
+
+    // Step 2: Analyze
+    const analyzeRes = await fetch("https://resutransformer-backend.onrender.com/analyze", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        resumeText: extractedText,
+        role: role
+      })
+    });
+
+    const analyzeData = await analyzeRes.json();
+    resultDiv.innerHTML = analyzeData.data;
+
+  } catch (error) {
+    resultDiv.innerHTML = "Error: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
